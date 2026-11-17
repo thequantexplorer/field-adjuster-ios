@@ -30,8 +30,19 @@ final class InspectionStore {
         ]),
     ]
 
+    /// Removed line items, most recent last, so an adjuster can undo a removal.
+    private var removed: [(inspectionID: String, item: LineItem, position: Int)] = []
+
     func removeLineItem(_ itemID: String, from inspectionID: String) {
-        guard let index = inspections.firstIndex(where: { $0.id == inspectionID }) else { return }
-        inspections[index].lineItems.removeAll { $0.id == itemID }
+        guard let index = inspections.firstIndex(where: { $0.id == inspectionID }),
+              let position = inspections[index].lineItems.firstIndex(where: { $0.id == itemID }) else { return }
+        let item = inspections[index].lineItems.remove(at: position)
+        removed.append((inspectionID, item, position))
+    }
+
+    func undoRemove() {
+        let last = removed.removeLast()
+        guard let index = inspections.firstIndex(where: { $0.id == last.inspectionID }) else { return }
+        inspections[index].lineItems.insert(last.item, at: last.position)
     }
 }
