@@ -33,6 +33,10 @@ struct EstimateView: View {
                 }
             }
             .navigationTitle(inspection.claimID)
+            .toolbar {
+                Button("Undo") { store.undoRemove() }
+                    .accessibilityIdentifier("undo-remove")
+            }
         }
     }
 }
